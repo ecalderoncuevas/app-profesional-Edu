@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TI Manager — Manual de usuario</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700;800&family=Noto+Sans+JP:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    /* ── Brand Variables ─────────────────────────────── */
+    :root {
+      --primary:      #F54C49;
+      --secondary:    #CA605E;
+      --muted-rose:   #A06665;
+      --warm-taupe:   #755E5E;
+      --deep-mocha:   #4B3F3E;
+      --dark-cocoa:   #332222;
+      --bg:           #F8F6F6;
+      --white:        #ffffff;
+      --font:         'Geist', 'Noto Sans JP', system-ui, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--dark-cocoa);
+      line-height: 1.6;
+    }
+
+    /* ── Layout ─────────────────────────────────────── */
+    .layout { display: flex; min-height: 100vh; }
+
+    /* Sidebar */
+    .sidebar {
+      width: 240px;
+      background: var(--dark-cocoa);
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      padding: 24px 0;
+    }
+    .sidebar-logo {
+      display: flex; align-items: center; gap: 10px;
+      padding: 0 20px 20px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      margin-bottom: 16px;
+    }
+    .sidebar-logo-icon {
+      width: 36px; height: 36px;
+      background: var(--primary);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; color: white;
+    }
+    .sidebar-logo-text { color: white; font-size: 13px; font-weight: 700; }
+    .sidebar-logo-sub  { color: rgba(255,255,255,0.4); font-size: 11px; }
+
+    .sidebar nav { padding: 0 12px; }
+    .sidebar nav a {
+      display: block;
+      padding: 8px 12px;
+      border-radius: 6px;
+      color: rgba(255,255,255,0.65);
+      text-decoration: none;
+      font-size: 13px;
+      margin-bottom: 2px;
+      transition: background 0.15s, color 0.15s;
+    }
+    .sidebar nav a:hover { background: rgba(255,255,255,0.08); color: white; }
+    .sidebar nav a.active { background: var(--primary); color: white; font-weight: 600; }
+
+    /* Main */
+    .main { margin-left: 240px; flex: 1; max-width: 900px; padding: 48px 48px 96px; }
+
+    /* Typography */
+    h1 {
+      font-size: 2.25rem;
+      font-weight: 800;
+      line-height: 1.05;
+      letter-spacing: -0.025em;
+      color: var(--dark-cocoa);
+      margin-bottom: 8px;
+    }
+    h2 {
+      font-size: 1.4rem;
+      font-weight: 600;
+      color: var(--dark-cocoa);
+      margin: 2.5rem 0 0.5rem;
+      padding-bottom: 8px;
+      border-bottom: 2px solid #e8e0e0;
+    }
+    h3 {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--deep-mocha);
+      margin: 1.5rem 0 0.5rem;
+    }
+    p { color: var(--deep-mocha); margin-bottom: 1rem; font-size: 0.925rem; }
+    ul, ol { color: var(--deep-mocha); padding-left: 1.5rem; margin-bottom: 1rem; font-size: 0.925rem; }
+    li { margin-bottom: 4px; }
+    code {
+      font-size: 0.8rem;
+      background: #f0ebe9;
+      color: var(--dark-cocoa);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: 'Courier New', monospace;
+    }
+
+    /* Overline */
+    .overline {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--warm-taupe);
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    /* Hero */
+    .hero {
+      margin-bottom: 40px;
+      padding-bottom: 24px;
+      border-bottom: 2px solid #e8e0e0;
+    }
+    .hero-badge {
+      display: inline-block;
+      background: rgba(245,76,73,0.1);
+      color: var(--primary);
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 4px;
+      margin-bottom: 12px;
+    }
+    .hero p { color: var(--warm-taupe); font-size: 1rem; margin-top: 8px; margin-bottom: 0; }
+
+    /* Cards */
+    .card {
+      background: white;
+      border: 1px solid #e8e0e0;
+      border-radius: 10px;
+      padding: 20px 24px;
+      margin-bottom: 16px;
+    }
+    .card-accent { border-left: 4px solid var(--primary); }
+    .card h3 { margin-top: 0; }
+
+    /* Screen grid */
+    .screens { display: grid; gap: 16px; }
+
+    /* Badge */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .badge-open  { background: rgba(245,76,73,0.1); color: var(--primary); }
+    .badge-close { background: rgba(117,94,94,0.1); color: var(--warm-taupe); }
+
+    /* Steps */
+    .steps { counter-reset: step; list-style: none; padding: 0; }
+    .steps li {
+      counter-increment: step;
+      display: flex; gap: 12px;
+      margin-bottom: 12px;
+      font-size: 0.925rem;
+      color: var(--deep-mocha);
+    }
+    .steps li::before {
+      content: counter(step);
+      background: var(--primary);
+      color: white;
+      font-weight: 700;
+      font-size: 0.75rem;
+      min-width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    /* Responsive */
+    @media (max-width: 680px) {
+      .sidebar { display: none; }
+      .main { margin-left: 0; padding: 24px 16px 60px; }
+    }
+  </style>
+</head>
+<body>
+<div class="layout">
+
+  <!-- Sidebar nav -->
+  <nav class="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-icon">⚙</div>
+      <div>
+        <div class="sidebar-logo-text">TI Manager</div>
+        <div class="sidebar-logo-sub">Manual v1.0</div>
+      </div>
+    </div>
+    <nav>
+      <a href="#descripcion" class="active">Descripción general</a>
+      <a href="#pantallas">Pantallas</a>
+      <a href="#flujo">Flujo de uso</a>
+      <a href="#android">Instalación Android</a>
+      <a href="#config">Configuración básica</a>
+    </nav>
+  </nav>
+
+  <!-- Main content -->
+  <main class="main">
+
+    <!-- HERO -->
+    <div class="hero">
+      <div class="hero-badge">Manual de usuario</div>
+      <h1>TI Manager</h1>
+      <p>Sistema de gestión de incidencias TI. Versión 1.0 — Marzo 2026.</p>
+    </div>
+
+    <!-- 1. Descripción general -->
+    <section id="descripcion">
+      <h2>1. Descripción general</h2>
+      <p>
+        <strong>TI Manager</strong> es una aplicación web y móvil (Android) diseñada para registrar,
+        seguir y analizar incidencias del departamento de tecnología. Permite gestionar
+        hardware, software, red y otros tipos de tickets de soporte.
+      </p>
+      <div class="card card-accent">
+        <h3>Características principales</h3>
+        <ul>
+          <li>Registro de incidencias con categoría, responsable, estado e importe.</li>
+          <li>Listado ordenado por fecha con navegación a detalle.</li>
+          <li>Sistema de informes con filtros combinados y visualización gráfica.</li>
+          <li>KPIs en tiempo real: abiertas, cerradas, importe total.</li>
+          <li>Ayuda contextual en cada pantalla.</li>
+          <li>Distribución nativa en Android mediante Capacitor.</li>
+        </ul>
+      </div>
+      <h3>Tecnologías utilizadas</h3>
+      <ul>
+        <li><strong>Frontend:</strong> Next.js 16 + React 19</li>
+        <li><strong>UI:</strong> shadcn/ui + Tailwind CSS v4</li>
+        <li><strong>Gráficos:</strong> Recharts 3</li>
+        <li><strong>Mobile:</strong> Capacitor 8 (Android)</li>
+        <li><strong>Tipografía:</strong> Geist + Noto Sans JP (brand guide)</li>
+      </ul>
+    </section>
+
+    <!-- 2. Pantallas -->
+    <section id="pantallas">
+      <h2>2. Pantallas</h2>
+
+      <span class="overline">Pantalla 01</span>
+      <div class="card">
+        <h3>🏠 Inicio — Panel de Control</h3>
+        <p>
+          Pantalla de bienvenida que muestra un resumen ejecutivo con tres KPIs principales:
+          incidencias <span class="badge badge-open">Abiertas</span>,
+          <span class="badge badge-close">Cerradas</span> e importe acumulado.
+          Debajo aparecen accesos directos a las secciones principales.
+        </p>
+        <p><strong>Acciones disponibles:</strong></p>
+        <ul>
+          <li>Navegar a Listado, Informe o Ayuda desde las tarjetas de acceso rápido.</li>
+          <li>Usar la topbar para crear incidencias o ver el informe.</li>
+        </ul>
+      </div>
+
+      <span class="overline">Pantalla 02</span>
+      <div class="card">
+        <h3>📋 Listado de Incidencias</h3>
+        <p>
+          Muestra todas las incidencias registradas ordenadas de más reciente a más antigua.
+          Cada tarjeta indica la categoría con un icono, el responsable, la fecha
+          y el estado con el código de color de la marca.
+        </p>
+        <p><strong>Categorías e iconos:</strong></p>
+        <ul>
+          <li>🖥 <strong>Hardware</strong> — rojo primario</li>
+          <li>📦 <strong>Software</strong> — accent secundario</li>
+          <li>🌐 <strong>Red</strong> — muted rose</li>
+          <li>❓ <strong>Otros</strong> — warm taupe</li>
+        </ul>
+        <p><strong>Acciones:</strong></p>
+        <ul>
+          <li>Pulsar <strong>Ver</strong> para abrir el detalle de cualquier incidencia.</li>
+          <li>Usar el menú «Acciones» de la topbar para crear o exportar.</li>
+        </ul>
+      </div>
+
+      <span class="overline">Pantalla 03</span>
+      <div class="card">
+        <h3>🔍 Detalle de Incidencia</h3>
+        <p>
+          Vista completa de un registro individual con todos sus campos: categoría,
+          responsable, fecha, importe y notas. Los campos se presentan en cuadrícula
+          de 2 columnas con iconos identificativos.
+        </p>
+        <p><strong>Acciones:</strong></p>
+        <ul>
+          <li><strong>Volver al listado</strong> — botón secundario (borde oscuro).</li>
+          <li><strong>Cambiar estado</strong> — botón primario (rojo #F54C49), alterna entre abierta/cerrada.</li>
+        </ul>
+      </div>
+
+      <span class="overline">Pantalla 04</span>
+      <div class="card">
+        <h3>📊 Informe y Analítica</h3>
+        <p>
+          Panel de análisis con cuatro zonas diferenciadas:
+        </p>
+        <ol>
+          <li><strong>Filtros:</strong> Estado, Categoría, Responsable, Desde y Hasta (fecha). Botón de reset.</li>
+          <li><strong>KPIs:</strong> Total, Abiertas, Cerradas e Importe Total. Se actualizan en tiempo real al cambiar filtros.</li>
+          <li><strong>Gráfico:</strong> Barras agrupadas por categoría, mostrando nº de registros (rojo #F54C49) e importe (rosa #CA605E).</li>
+          <li><strong>Tabla:</strong> Registros filtrados con badge de estado, link al detalle y ordenación por fecha.</li>
+        </ol>
+      </div>
+
+      <span class="overline">Pantalla 05</span>
+      <div class="card">
+        <h3>❓ Centro de Ayuda</h3>
+        <p>
+          Página de recursos con tres tarjetas: Manual de usuario (link a este documento),
+          Ayuda contextual (explicación del botón «?») e Instalación Android (pasos del APK).
+        </p>
+      </div>
+    </section>
+
+    <!-- 3. Flujo de uso -->
+    <section id="flujo">
+      <h2>3. Flujo de uso</h2>
+      <p>Flujo habitual de un técnico de soporte TI:</p>
+      <ol class="steps">
+        <li>Abrir la aplicación → <em>Panel de Control</em> con resumen del estado actual.</li>
+        <li>Ir a <em>Listado</em> desde el menú lateral o el acceso rápido del inicio.</li>
+        <li>Pulsar <strong>Ver</strong> en una incidencia para revisar su detalle.</li>
+        <li>Usar <strong>Cambiar estado</strong> para marcarla como cerrada una vez resuelta.</li>
+        <li>Ir a <em>Informe</em> para filtrar por fecha o responsable y analizar métricas.</li>
+        <li>Desde la topbar, usar <em>Acciones → Nueva incidencia</em> para registrar una nueva.</li>
+      </ol>
+    </section>
+
+    <!-- 4. Instalación Android -->
+    <section id="android">
+      <h2>4. Instalación en Android</h2>
+      <p>
+        La aplicación se distribuye como APK generado con <strong>Capacitor 8</strong>.
+        No requiere Play Store y se instala directamente en el dispositivo.
+      </p>
+      <div class="card card-accent">
+        <h3>Requisitos previos</h3>
+        <ul>
+          <li>Android 7.0 (API 24) o superior.</li>
+          <li>Espacio libre: ~20 MB.</li>
+        </ul>
+      </div>
+      <h3>Pasos de instalación</h3>
+      <ol class="steps">
+        <li>Descarga el archivo <code>app-debug.apk</code> (o el APK firmado de producción) al dispositivo.</li>
+        <li>Ve a <em>Ajustes → Seguridad → Fuentes desconocidas</em> y actívalo (solo la primera vez).</li>
+        <li>Abre el archivo <code>.apk</code> desde el gestor de archivos o notificación de descarga.</li>
+        <li>Pulsa <strong>Instalar</strong> en el asistente de instalación de Android.</li>
+        <li>Abre <strong>TI Manager</strong> desde el cajón de aplicaciones.</li>
+      </ol>
+      <h3>Desinstalación</h3>
+      <ol class="steps">
+        <li>Mantén pulsado el icono de <em>TI Manager</em> en el cajón de aplicaciones.</li>
+        <li>Selecciona <strong>Desinstalar</strong> en el menú emergente.</li>
+        <li>Confirma la desinstalación. La app quedará eliminada completamente.</li>
+      </ol>
+      <h3>Generación del APK (para desarrolladores)</h3>
+      <ol class="steps">
+        <li>Ejecuta <code>npm run build</code> en el proyecto Next.js para compilar la versión estática.</li>
+        <li>Ejecuta <code>npx cap sync android</code> para sincronizar los assets con el proyecto Android.</li>
+        <li>Abre Android Studio con <code>npx cap open android</code>.</li>
+        <li>En Android Studio: <em>Build → Build Bundle(s) / APK(s) → Build APK(s)</em>.</li>
+        <li>El APK generado estará en <code>android/app/build/outputs/apk/debug/</code>.</li>
+      </ol>
+    </section>
+
+    <!-- 5. Configuración básica -->
+    <section id="config">
+      <h2>5. Configuración básica</h2>
+
+      <h3>Datos de la aplicación</h3>
+      <p>
+        Los datos actuales están definidos en <code>src/lib/data.ts</code>.
+        Cada incidencia tiene la siguiente estructura:
+      </p>
+      <div class="card">
+        <code style="display:block; white-space:pre; font-size:0.8rem; color:#332222;">
+{
+  id:       "1001",
+  title:    "Sustitución teclado",
+  category: "Hardware",   // Hardware | Software | Red | Otros
+  owner:    "Nombre Responsable",
+  status:   "open",       // open | closed
+  date:     "2026-01-10", // formato ISO yyyy-mm-dd
+  amount:   49.90,        // importe en euros
+  notes:    "Descripción detallada de la incidencia."
+}</code>
+      </div>
+
+      <h3>Capacitor (config Android)</h3>
+      <p>La configuración de Capacitor está en <code>capacitor.config.ts</code>:</p>
+      <ul>
+        <li><strong>appId:</strong> identificador único de la app en Android.</li>
+        <li><strong>appName:</strong> nombre visible en el dispositivo.</li>
+        <li><strong>webDir:</strong> carpeta de salida del build (<code>out</code>).</li>
+      </ul>
+
+      <h3>Paleta de colores (brand guide)</h3>
+      <ul>
+        <li><span style="color:#F54C49; font-weight:700;">#F54C49</span> — Primary Accent (CTA, badges abiertas)</li>
+        <li><span style="color:#CA605E; font-weight:700;">#CA605E</span> — Secondary Accent (hover, barras de importe)</li>
+        <li><span style="color:#A06665; font-weight:700;">#A06665</span> — Muted Rose (fondos suaves)</li>
+        <li><span style="color:#755E5E; font-weight:700;">#755E5E</span> — Warm Taupe (textos secundarios, bordes)</li>
+        <li><span style="color:#4B3F3E; font-weight:700;">#4B3F3E</span> — Deep Mocha (texto secundario)</li>
+        <li><span style="color:#332222; font-weight:700;">#332222</span> — Dark Cocoa (texto principal, sidebar)</li>
+        <li style="color:#332222;">#F8F6F6 — Background general</li>
+      </ul>
+    </section>
+
+  </main>
+</div>
+
+<script>
+  // Highlight active nav link on scroll
+  const links = document.querySelectorAll('.sidebar nav a');
+  const sections = document.querySelectorAll('section[id]');
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(s => {
+      if (window.scrollY >= s.offsetTop - 80) current = s.id;
+    });
+    links.forEach(l => {
+      l.classList.toggle('active', l.getAttribute('href') === '#' + current);
+    });
+  });
+</script>
+</body>
+</html>

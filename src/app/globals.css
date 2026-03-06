@@ -1,26 +1,138 @@
+@import url("https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700;800;900&family=Noto+Sans+JP:wght@300;400;500;700&display=swap");
 @import "tailwindcss";
+@import "tw-animate-css";
+
+/* ─── Brand Tokens from Style Guide ─────────────────────────── */
+/* Primary Accent:  #F54C49  — CTA, critical highlights          */
+/* Secondary Accent:#CA605E  — Hover states, secondary elements  */
+/* Muted Rose:      #A06665  — Soft backgrounds, subtle emphasis  */
+/* Warm Taupe:      #755E5E  — Borders, disabled, dividers       */
+/* Deep Mocha:      #4B3F3E  — Secondary text, UI surfaces       */
+/* Dark Cocoa:      #332222  — Primary text, deep backgrounds    */
+/* Background:      #F8F6F6  — General background                */
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Background & surfaces */
+  --background: 10 14% 97%;          /* #F8F6F6 */
+  --foreground: 0 21% 17%;           /* #332222 Dark Cocoa */
+
+  --card: 0 0% 100%;                 /* white cards */
+  --card-foreground: 0 21% 17%;      /* #332222 */
+  --popover: 0 0% 100%;
+  --popover-foreground: 0 21% 17%;
+
+  /* Primary = brand red */
+  --primary: 1 90% 63%;              /* #F54C49 */
+  --primary-foreground: 0 0% 100%;   /* white */
+
+  /* Secondary = light warm surface */
+  --secondary: 10 14% 93%;           /* very light warm gray */
+  --secondary-foreground: 0 21% 17%; /* Dark Cocoa */
+
+  /* Muted = taupe-ish */
+  --muted: 0 8% 90%;
+  --muted-foreground: 0 13% 41%;     /* #755E5E Warm Taupe */
+
+  /* Accent = soft hover backgrounds */
+  --accent: 0 12% 94%;
+  --accent-foreground: 0 21% 17%;
+
+  /* Destructive stays red-ish */
+  --destructive: 1 90% 63%;
+  --destructive-foreground: 0 0% 100%;
+
+  /* Borders & inputs */
+  --border: 0 10% 85%;               /* warm light border */
+  --input: 0 10% 85%;
+  --ring: 1 90% 63%;                 /* primary accent focus ring */
+  --radius: 0.5rem;
+
+  /* Custom brand colors as direct hex for Recharts / non-Tailwind uses */
+  --brand-primary: #F54C49;
+  --brand-secondary: #CA605E;
+  --brand-muted-rose: #A06665;
+  --brand-warm-taupe: #755E5E;
+  --brand-deep-mocha: #4B3F3E;
+  --brand-dark-cocoa: #332222;
+  --brand-bg: #F8F6F6;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+  --radius-sm: calc(var(--radius) - 2px);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 2px);
+  --radius-xl: calc(var(--radius) + 6px);
+
+  /* Font families from brand guide */
+  --font-sans: "Geist", "Noto Sans JP", system-ui, sans-serif;
+  --font-display: "Geist", system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+    box-sizing: border-box;
   }
-}
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  html {
+    font-family: "Geist", "Noto Sans JP", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-family: "Geist", "Noto Sans JP", system-ui, sans-serif;
+  }
+
+  /* ── Typographic scale from brand guide ─────────────── */
+  h1 {
+    font-size: 2.5rem;   /* 40px — adapted for app UI (72px is editorial) */
+    font-weight: 700;
+    line-height: 0.9;
+    letter-spacing: -0.02em;
+    font-family: "Geist", sans-serif;
+  }
+
+  h2 {
+    font-size: 1.75rem;  /* 28px app-adapted from 48px editorial */
+    font-weight: 500;
+    line-height: 1.1;
+    font-family: "Geist", sans-serif;
+  }
+
+  h3 {
+    font-size: 1.25rem;  /* 20px app-adapted from 32px */
+    font-weight: 400;
+    line-height: 1.2;
+    font-family: "Geist", sans-serif;
+  }
+
+  /* Overline style (14px bold + tracking) */
+  .overline {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-family: "Geist", sans-serif;
+  }
 }

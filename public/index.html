@@ -1,0 +1,993 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>TI Manager — Gestión de Incidencias</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700;800;900&family=Noto+Sans+JP:wght@300;400;500;700&display=swap"
+    rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --brand-primary: #F54C49;
+      --brand-secondary: #CA605E;
+      --brand-muted-rose: #A06665;
+      --brand-warm-taupe: #755E5E;
+      --brand-deep-mocha: #4B3F3E;
+      --brand-dark-cocoa: #332222;
+      --brand-bg: #F8F6F6;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Geist', 'Noto Sans JP', system-ui, sans-serif;
+      background-color: var(--brand-bg);
+      color: var(--brand-dark-cocoa);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.625rem 0.75rem;
+      border-radius: 0.5rem;
+      font-size: 0.875rem;
+      color: rgba(255, 255, 255, 0.65);
+      font-weight: 400;
+      transition: background 0.15s, color 0.15s;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      width: 100%;
+      text-align: left;
+    }
+
+    .nav-link:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .nav-link.active {
+      background: var(--brand-primary);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 0.5rem;
+      border: 1px solid #e8e0e0;
+      box-shadow: 0 1px 3px rgba(51, 34, 34, 0.06);
+      overflow: hidden;
+    }
+
+    .kpi-card {
+      border-top: 3px solid transparent;
+    }
+
+    .quick-card {
+      background: #fff;
+      border-radius: 0.5rem;
+      border: 1px solid #e8e0e0;
+      box-shadow: 0 1px 3px rgba(51, 34, 34, 0.06);
+      padding: 1.25rem;
+      text-decoration: none;
+      display: block;
+      transition: box-shadow 0.2s, transform 0.2s;
+      cursor: pointer;
+    }
+
+    .quick-card:hover {
+      box-shadow: 0 4px 16px rgba(51, 34, 34, 0.12);
+      transform: translateY(-2px);
+    }
+
+    .overline {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--brand-warm-taupe);
+    }
+
+    .page-header-line {
+      width: 2.5rem;
+      height: 3px;
+      background: var(--brand-primary);
+      border-radius: 2px;
+      margin-top: 0.5rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.2rem 0.6rem;
+      border-radius: 0.375rem;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .badge-open {
+      background: rgba(245, 76, 73, 0.1);
+      color: #F54C49;
+    }
+
+    .badge-closed {
+      background: rgba(117, 94, 94, 0.1);
+      color: #755E5E;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+
+    thead th {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #755E5E;
+      padding: 0.75rem 1rem;
+      text-align: left;
+      border-bottom: 2px solid #e8e0e0;
+    }
+
+    thead th.text-right {
+      text-align: right;
+    }
+
+    tbody td {
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid #f0ebe9;
+      color: #332222;
+      vertical-align: middle;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover td {
+      background: rgba(245, 76, 73, 0.04);
+    }
+
+    .form-select,
+    .form-input {
+      width: 100%;
+      height: 2.25rem;
+      padding: 0 0.75rem;
+      border: 1px solid #e8e0e0;
+      border-radius: 0.375rem;
+      font-size: 0.875rem;
+      font-family: 'Geist', sans-serif;
+      color: #332222;
+      background: #fff;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .form-select:focus,
+    .form-input:focus {
+      border-color: #F54C49;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+      padding: 0.375rem 0.875rem;
+      background: #F54C49;
+      color: #fff;
+      border: none;
+      border-radius: 0.375rem;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: 'Geist', sans-serif;
+      transition: opacity 0.15s;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.88;
+    }
+
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+      padding: 0.375rem 0.75rem;
+      background: #fff;
+      color: #332222;
+      border: 1px solid #332222;
+      border-radius: 0.375rem;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      cursor: pointer;
+      font-family: 'Geist', sans-serif;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .btn-outline:hover {
+      background: #332222;
+      color: #fff;
+    }
+
+    .btn-icon {
+      width: 2.25rem;
+      height: 2.25rem;
+      border: 1px solid #e8e0e0;
+      background: #fff;
+      border-radius: 0.375rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.15s;
+      color: #332222;
+    }
+
+    .btn-icon:hover {
+      background: #332222;
+      color: #fff;
+    }
+
+    .btn-back {
+      display: none;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.4rem 0.875rem;
+      background: #fff;
+      color: #332222;
+      border: 1px solid #e8e0e0;
+      border-radius: 0.5rem;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: 'Geist', sans-serif;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+      box-shadow: 0 1px 3px rgba(51,34,34,0.06);
+      text-decoration: none;
+    }
+
+    .btn-back:hover {
+      background: #332222;
+      border-color: #332222;
+      color: #fff;
+    }
+
+    .btn-back.visible {
+      display: inline-flex;
+    }
+
+    .page-section {
+      display: none;
+    }
+
+    .page-section.active {
+      display: block;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    #detalleModal {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.45);
+    }
+
+    #detalleModal.open {
+      display: flex;
+    }
+
+    #detalleModal .modal-box {
+      background: #fff;
+      border-radius: 0.75rem;
+      padding: 2rem;
+      max-width: 36rem;
+      width: 90%;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+      position: relative;
+    }
+  </style>
+</head>
+
+<body class="min-h-screen">
+
+  <div class="min-h-screen" style="background: var(--brand-bg);">
+
+    <div id="mobileOverlay"
+      class="fixed inset-0 bg-black/50 z-40 hidden transition-opacity duration-300 opacity-0 md:hidden"></div>
+
+    <aside id="sidebar"
+      class="fixed inset-y-0 left-0 w-64 transform -translate-x-full md:translate-x-0 transition-transform duration-300 z-50 flex flex-col"
+      style="background: #332222;">
+
+      <div class="flex items-center justify-between px-5 py-6 border-b border-white/10">
+        <div class="flex items-center gap-3">
+          <div class="flex items-center justify-center w-9 h-9 rounded-lg flex-shrink-0" style="background: #F54C49;">
+            <i data-lucide="monitor-cog" class="w-5 h-5 text-white"></i>
+          </div>
+          <div>
+            <div class="text-white font-bold text-sm leading-tight" style="letter-spacing:-0.01em;">TI Manager</div>
+            <div class="text-xs mt-0.5" style="color:rgba(255,255,255,0.4);">Gestión de Incidencias</div>
+          </div>
+        </div>
+        <button id="closeSidebarBtn" class="md:hidden p-1" style="color:rgba(255,255,255,0.5);">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="px-5 pt-5 pb-2">
+        <span class="overline" style="color:rgba(255,255,255,0.3);">Menú</span>
+      </div>
+
+      <nav class="flex flex-col gap-1 px-3 flex-1">
+        <button class="nav-link active" data-page="inicio">
+          <i data-lucide="home" class="w-4 h-4 flex-shrink-0"></i>
+          <span>Inicio</span>
+        </button>
+        <button class="nav-link" data-page="listado">
+          <i data-lucide="list" class="w-4 h-4 flex-shrink-0"></i>
+          <span>Listado</span>
+        </button>
+        <button class="nav-link" data-page="informe">
+          <i data-lucide="bar-chart-3" class="w-4 h-4 flex-shrink-0"></i>
+          <span>Informe</span>
+        </button>
+        <button class="nav-link" data-page="ayuda">
+          <i data-lucide="book-open" class="w-4 h-4 flex-shrink-0"></i>
+          <span>Centro de Ayuda</span>
+        </button>
+      </nav>
+
+      <div class="px-5 py-4 border-t border-white/10">
+        <div class="text-xs" style="color:rgba(255,255,255,0.3);">v1.0 · Next.js + shadcn/ui</div>
+      </div>
+    </aside>
+
+    <div class="md:pl-64 min-h-screen flex flex-col">
+
+      <header class="sticky top-0 z-20 border-b" style="background:#F8F6F6; border-color:#e8e0e0;">
+        <div class="flex items-center justify-between gap-4 px-4 md:px-6 py-3">
+          <div class="flex items-center gap-3">
+            <button id="openSidebarBtn" class="md:hidden p-1.5 -ml-1.5 rounded-md text-[#332222]"
+              style="transition:background 0.15s;" onmouseover="this.style.background='rgba(0,0,0,0.05)'"
+              onmouseout="this.style.background='transparent'">
+              <i data-lucide="menu" class="w-5 h-5"></i>
+            </button>
+            <span id="topbarTitle" class="overline">Panel de Control</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button class="btn-outline hidden sm:inline-flex" onclick="navigateTo('informe')">Ver Informe</button>
+            <button class="w-8 h-8 rounded-full flex items-center justify-center border"
+              style="border-color:#e8e0e0; color:#755E5E; background:#fff;" title="Ayuda" onclick="navigateTo('ayuda')">
+              <i data-lucide="circle-help" class="w-4 h-4"></i>
+            </button>
+            <div class="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0" style="background:#332222;"
+              title="Usuario">
+              <i data-lucide="user" class="w-4 h-4 text-white"></i>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="flex-1 p-4 md:p-8">
+        <div class="max-w-5xl mx-auto">
+
+          <div class="mb-6">
+            <button id="backBtn" class="btn-back" onclick="history.back()">
+              <i data-lucide="arrow-left" class="w-4 h-4"></i>
+              Volver
+            </button>
+          </div>
+
+          <div class="space-y-8">
+
+            <section id="page-inicio" class="page-section active space-y-8">
+
+              <div class="flex items-start justify-between gap-4">
+                <div>
+                  <h1 style="font-size:1.75rem; font-weight:700; color:#332222; letter-spacing:-0.02em; line-height:1.1;">Panel de Control</h1>
+                  <p class="mt-1 text-sm" style="color:#755E5E;">Gestión de incidencias TI — Hardware, Software y Red.</p>
+                  <div class="page-header-line"></div>
+                </div>
+                <button class="btn-outline flex-shrink-0 mt-1" onclick="navigateTo('ayuda')">
+                  <i data-lucide="circle-help" class="w-3.5 h-3.5"></i>
+                  <span class="hidden sm:inline">Ayuda</span>
+                </button>
+              </div>
+
+              <div class="grid gap-4 grid-cols-1 sm:grid-cols-3">
+                <div class="card" style="border-left: 4px solid #F54C49;">
+                  <div class="p-5 flex items-center gap-4">
+                    <div class="w-11 h-11 rounded-lg flex items-center justify-center flex-shrink-0"
+                      style="background:rgba(245,76,73,0.1);">
+                      <i data-lucide="triangle-alert" class="w-5 h-5" style="color:#F54C49;"></i>
+                    </div>
+                    <div>
+                      <div class="overline mb-0.5">Abiertas</div>
+                      <div id="kpi-home-open" style="font-size:1.875rem; font-weight:700; color:#332222; line-height:1;">–</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="card" style="border-left: 4px solid #4B3F3E;">
+                  <div class="p-5 flex items-center gap-4">
+                    <div class="w-11 h-11 rounded-lg flex items-center justify-center flex-shrink-0"
+                      style="background:rgba(75,63,62,0.1);">
+                      <i data-lucide="circle-check-big" class="w-5 h-5" style="color:#4B3F3E;"></i>
+                    </div>
+                    <div>
+                      <div class="overline mb-0.5">Cerradas</div>
+                      <div id="kpi-home-closed" style="font-size:1.875rem; font-weight:700; color:#332222; line-height:1;">–</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="card" style="border-left: 4px solid #A06665;">
+                  <div class="p-5 flex items-center gap-4">
+                    <div class="w-11 h-11 rounded-lg flex items-center justify-center flex-shrink-0"
+                      style="background:rgba(160,102,101,0.1);">
+                      <i data-lucide="euro" class="w-5 h-5" style="color:#A06665;"></i>
+                    </div>
+                    <div>
+                      <div class="overline mb-0.5">Importe total</div>
+                      <div id="kpi-home-amount" style="font-size:1.75rem; font-weight:700; color:#332222; line-height:1;">–</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <p class="overline mb-4">Acceso rápido</p>
+                <div class="grid gap-4 grid-cols-1 sm:grid-cols-3">
+                  <div class="quick-card" onclick="navigateTo('listado')">
+                    <div class="w-10 h-10 rounded-lg flex items-center justify-center mb-4"
+                      style="background:rgba(245,76,73,0.094);">
+                      <i data-lucide="list" class="w-5 h-5" style="color:#F54C49;"></i>
+                    </div>
+                    <div style="font-weight:600; color:#332222; margin-bottom:0.25rem;">Listado de Incidencias</div>
+                    <div style="font-size:0.875rem; color:#755E5E;">Ver y gestionar todas las incidencias registradas.</div>
+                  </div>
+                  <div class="quick-card" onclick="navigateTo('informe')">
+                    <div class="w-10 h-10 rounded-lg flex items-center justify-center mb-4"
+                      style="background:rgba(202,96,94,0.094);">
+                      <i data-lucide="bar-chart-3" class="w-5 h-5" style="color:#CA605E;"></i>
+                    </div>
+                    <div style="font-weight:600; color:#332222; margin-bottom:0.25rem;">Informe y Analítica</div>
+                    <div style="font-size:0.875rem; color:#755E5E;">Filtros, KPIs, gráficos y tabla de datos.</div>
+                  </div>
+                  <div class="quick-card" onclick="navigateTo('ayuda')">
+                    <div class="w-10 h-10 rounded-lg flex items-center justify-center mb-4"
+                      style="background:rgba(117,94,94,0.094);">
+                      <i data-lucide="circle-help" class="w-5 h-5" style="color:#755E5E;"></i>
+                    </div>
+                    <div style="font-weight:600; color:#332222; margin-bottom:0.25rem;">Centro de Ayuda</div>
+                    <div style="font-size:0.875rem; color:#755E5E;">Manual de usuario, ayuda contextual e instalación.</div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section id="page-listado" class="page-section space-y-6">
+
+              <div class="flex items-start justify-between gap-4">
+                <div>
+                  <h1 style="font-size:1.75rem; font-weight:700; color:#332222; letter-spacing:-0.02em; line-height:1.1;">Listado de Incidencias</h1>
+                  <p id="listado-desc" class="mt-1 text-sm" style="color:#755E5E;"></p>
+                  <div class="page-header-line"></div>
+                </div>
+                <button class="btn-outline flex-shrink-0 mt-1" onclick="navigateTo('ayuda')">
+                  <i data-lucide="circle-help" class="w-3.5 h-3.5"></i>
+                  <span class="hidden sm:inline">Ayuda</span>
+                </button>
+              </div>
+
+              <div id="listado-items" class="grid gap-3"></div>
+            </section>
+
+            <section id="page-informe" class="page-section space-y-6">
+
+              <div class="flex items-start justify-between gap-4">
+                <div>
+                  <h1 style="font-size:1.75rem; font-weight:700; color:#332222; letter-spacing:-0.02em; line-height:1.1;">Informe</h1>
+                  <p class="mt-1 text-sm" style="color:#755E5E;">Filtros, KPIs, totales y gráfico a partir de datos filtrados.</p>
+                  <div class="page-header-line"></div>
+                </div>
+                <button class="btn-outline flex-shrink-0 mt-1" onclick="navigateTo('ayuda')">
+                  <i data-lucide="circle-help" class="w-3.5 h-3.5"></i>
+                  <span class="hidden sm:inline">Ayuda</span>
+                </button>
+              </div>
+
+              <div class="card p-5">
+                <div class="text-sm font-semibold mb-4" style="color:#332222;">Filtros</div>
+                <div class="grid gap-4 grid-cols-2 md:grid-cols-5">
+                  <div class="space-y-1.5">
+                    <label class="overline block" style="font-size:0.7rem;">Estado</label>
+                    <select id="f-status" class="form-select" onchange="applyFilters()">
+                      <option value="all">Todos</option>
+                      <option value="open">Abiertas</option>
+                      <option value="closed">Cerradas</option>
+                    </select>
+                  </div>
+                  <div class="space-y-1.5">
+                    <label class="overline block" style="font-size:0.7rem;">Categoría</label>
+                    <select id="f-category" class="form-select" onchange="applyFilters()">
+                      <option value="all">Todas</option>
+                      <option>Hardware</option>
+                      <option>Software</option>
+                      <option>Red</option>
+                      <option>Otros</option>
+                    </select>
+                  </div>
+                  <div class="space-y-1.5">
+                    <label class="overline block" style="font-size:0.7rem;">Responsable</label>
+                    <select id="f-owner" class="form-select" onchange="applyFilters()"></select>
+                  </div>
+                  <div class="space-y-1.5">
+                    <label class="overline block" style="font-size:0.7rem;">Desde</label>
+                    <input id="f-from" type="date" class="form-input" onchange="applyFilters()" />
+                  </div>
+                  <div class="space-y-1.5">
+                    <label class="overline block" style="font-size:0.7rem;">Hasta</label>
+                    <div class="flex gap-2">
+                      <input id="f-to" type="date" class="form-input" onchange="applyFilters()" />
+                      <button class="btn-icon" onclick="resetFilters()" title="Restablecer filtros">
+                        <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div id="informe-kpis" class="grid gap-4 grid-cols-2 md:grid-cols-4"></div>
+
+              <div class="card p-5">
+                <div class="text-sm font-semibold mb-4" style="color:#332222;">Distribución por categoría</div>
+                <div style="max-height: 260px;">
+                  <canvas id="reportChart"></canvas>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="p-5 pb-3 flex items-center justify-between border-b border-[#e8e0e0]">
+                  <span class="font-semibold text-sm" style="color:#332222;">Registros filtrados</span>
+                  <span id="informe-count" class="overline"></span>
+                </div>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>ID</th>
+                        <th>Título</th>
+                        <th class="hidden md:table-cell">Categoría</th>
+                        <th class="hidden md:table-cell">Responsable</th>
+                        <th class="hidden sm:table-cell">Fecha</th>
+                        <th class="text-right">Estado</th>
+                        <th class="text-right">Importe</th>
+                      </tr>
+                    </thead>
+                    <tbody id="informe-tbody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </section>
+
+            <section id="page-ayuda" class="page-section space-y-6">
+
+              <div class="flex items-start justify-between gap-4">
+                <div>
+                  <h1 style="font-size:1.75rem; font-weight:700; color:#332222; letter-spacing:-0.02em; line-height:1.1;">Centro de Ayuda</h1>
+                  <p class="mt-1 text-sm" style="color:#755E5E;">Manual de usuario, ayuda contextual e información de instalación.</p>
+                  <div class="page-header-line"></div>
+                </div>
+              </div>
+
+              <div class="grid gap-4 md:grid-cols-3">
+
+                <div class="card" style="border-top:3px solid #F54C49;">
+                  <div class="p-5">
+                    <div class="flex items-center gap-2 mb-3">
+                      <div class="w-8 h-8 rounded-lg flex items-center justify-center" style="background:rgba(245,76,73,0.1);">
+                        <i data-lucide="book-open" class="w-4 h-4" style="color:#F54C49;"></i>
+                      </div>
+                      <span class="font-semibold text-sm" style="color:#332222;">Manual de usuario</span>
+                    </div>
+                    <p class="text-sm mb-4" style="color:#4B3F3E;">Documentación completa de la aplicación: pantallas, flujos de trabajo y configuración básica.</p>
+                    <button class="btn-primary w-full justify-center" onclick="navigateTo('listado')">
+                      <i data-lucide="external-link" class="w-4 h-4"></i>
+                      Ver Listado
+                    </button>
+                  </div>
+                </div>
+
+                <div class="card" style="border-top:3px solid #CA605E;">
+                  <div class="p-5">
+                    <div class="flex items-center gap-2 mb-3">
+                      <div class="w-8 h-8 rounded-lg flex items-center justify-center" style="background:rgba(202,96,94,0.1);">
+                        <i data-lucide="circle-help" class="w-4 h-4" style="color:#CA605E;"></i>
+                      </div>
+                      <span class="font-semibold text-sm" style="color:#332222;">Ayuda contextual</span>
+                    </div>
+                    <p class="text-sm" style="color:#4B3F3E;">
+                      Cada pantalla dispone del botón
+                      <strong style="background:rgba(245,76,73,0.1); color:#F54C49; padding:1px 6px; border-radius:4px; font-weight:700;">?</strong>
+                      en la cabecera. Púlsalo para ver la ayuda específica de esa sección.
+                    </p>
+                  </div>
+                </div>
+
+                <div class="card" style="border-top:3px solid #A06665;">
+                  <div class="p-5">
+                    <div class="flex items-center gap-2 mb-3">
+                      <div class="w-8 h-8 rounded-lg flex items-center justify-center" style="background:rgba(160,102,101,0.1);">
+                        <i data-lucide="smartphone" class="w-4 h-4" style="color:#A06665;"></i>
+                      </div>
+                      <span class="font-semibold text-sm" style="color:#332222;">Instalación en Android</span>
+                    </div>
+                    <ol class="text-sm space-y-1.5 list-decimal list-inside" style="color:#4B3F3E;">
+                      <li>Descarga <code style="background:#f0ebe9; padding:0 4px; border-radius:3px; font-size:0.75rem;">app-debug.apk</code> en tu móvil.</li>
+                      <li>Habilita "Fuentes desconocidas" en Ajustes → Seguridad.</li>
+                      <li>Toca el archivo APK para instalar.</li>
+                      <li>Abre <strong>TI Manager</strong> desde el cajón de apps.</li>
+                      <li>Para desinstalar: mantén pulsado el icono → Desinstalar.</li>
+                    </ol>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <div id="detalleModal">
+    <div class="modal-box">
+      <button onclick="closeDetalle()"
+        style="position:absolute; top:1rem; right:1rem; background:none; border:none; cursor:pointer; color:#755E5E;">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+      <div id="detalle-content"></div>
+    </div>
+  </div>
+
+  <script>
+    const ITEMS = [
+      { id: "1006", title: "Ratones nuevos", category: "Hardware", owner: "Serenna Williams", status: "open", date: "2026-02-25", amount: 75, notes: "Pendiente de recepción." },
+      { id: "1005", title: "Cableado extra aula", category: "Red", owner: "Joselito", status: "closed", date: "2026-02-22", amount: 120, notes: "Material y mano de obra." },
+      { id: "1004", title: "Reinstalación sistema", category: "Software", owner: "Ramona Cifuentes Conejo", status: "closed", date: "2026-02-20", amount: 0, notes: "Imagen base y drivers actualizados." },
+      { id: "1003", title: "Reconfigurar switch", category: "Red", owner: "Serenna Williams", status: "open", date: "2026-02-14", amount: 0, notes: "VLANs y etiquetado de puertos." },
+      { id: "1002", title: "Actualización antivirus", category: "Software", owner: "Joselito", status: "open", date: "2026-02-03", amount: 0, notes: "Pendiente de aplicar política a equipos del aula 2." },
+      { id: "1001", title: "Sustitución teclado", category: "Hardware", owner: "Ramona Cifuentes Conejo", status: "closed", date: "2026-01-10", amount: 49.9, notes: "Se sustituyó teclado por fallo de teclas." },
+    ];
+
+    const CAT_COLOR = { Hardware: "#F54C49", Software: "#CA605E", Red: "#A06665", Otros: "#755E5E" };
+    const CAT_ICON = { Hardware: "monitor", Software: "package", Red: "wifi", Otros: "circle-help" };
+
+    function eur(n) { return n.toLocaleString("es-ES", { style: "currency", currency: "EUR" }); }
+    function fmtDate(d) { return new Date(d + "T00:00:00").toLocaleDateString("es-ES"); }
+
+    const PAGE_LABELS = {
+      inicio: "Panel de Control", listado: "Listado de Incidencias",
+      informe: "Informe y Analítica", ayuda: "Centro de Ayuda"
+    };
+    let currentPage = "inicio";
+    let chartInstance = null;
+
+    function navigateTo(page, pushState = true) {
+      document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
+      document.getElementById('page-' + page).classList.add('active');
+
+      document.querySelectorAll('.nav-link').forEach(l => {
+        l.classList.toggle('active', l.dataset.page === page);
+      });
+
+      document.getElementById('topbarTitle').textContent = PAGE_LABELS[page] || page;
+
+      const backBtn = document.getElementById('backBtn');
+      backBtn.classList.toggle('visible', page !== 'inicio');
+
+      currentPage = page;
+
+      if (pushState) {
+        history.pushState({ page }, '', '#' + page);
+      }
+
+      if (page === 'listado') renderListado();
+      if (page === 'informe') renderInforme();
+      if (page === 'inicio') renderHomeKpis();
+
+      closeMenu();
+      lucide.createIcons();
+    }
+
+    window.addEventListener('popstate', (e) => {
+      const page = (e.state && e.state.page) ? e.state.page : 'inicio';
+      navigateTo(page, false);
+    });
+
+    document.querySelectorAll('.nav-link[data-page]').forEach(btn => {
+      btn.addEventListener('click', () => navigateTo(btn.dataset.page));
+    });
+
+    function renderHomeKpis() {
+      const open = ITEMS.filter(i => i.status === 'open').length;
+      const closed = ITEMS.filter(i => i.status === 'closed').length;
+      const total = ITEMS.reduce((s, i) => s + i.amount, 0);
+      document.getElementById('kpi-home-open').textContent = open;
+      document.getElementById('kpi-home-closed').textContent = closed;
+      document.getElementById('kpi-home-amount').textContent = eur(total);
+    }
+
+    function renderListado() {
+      document.getElementById('listado-desc').textContent =
+        `${ITEMS.length} registros en total — ordenados por fecha descendente.`;
+      const container = document.getElementById('listado-items');
+      container.innerHTML = ITEMS.map(it => {
+        const color = CAT_COLOR[it.category] || '#755E5E';
+        const icon = CAT_ICON[it.category] || 'circle-help';
+        const isOpen = it.status === 'open';
+        return `
+        <div class="card" style="transition: box-shadow 0.15s;"
+             onmouseover="this.style.boxShadow='0 2px 8px rgba(51,34,34,0.1)'"
+             onmouseout="this.style.boxShadow=''">
+          <div class="p-4 flex items-center gap-4">
+            <div class="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0"
+                 style="background:${color}1A;">
+              <i data-lucide="${icon}" class="w-5 h-5" style="color:${color};"></i>
+            </div>
+            <div style="min-width:0; flex:1;">
+              <div class="font-semibold truncate" style="color:#332222;">${it.title}</div>
+              <div class="text-xs mt-0.5 truncate" style="color:#755E5E;">
+                ${it.category} · ${it.owner} · ${fmtDate(it.date)}
+                ${it.amount > 0 ? `<span style="color:#4B3F3E; font-weight:500; margin-left:0.5rem;">${eur(it.amount)}</span>` : ''}
+              </div>
+            </div>
+            <div class="flex items-center gap-3 flex-shrink-0">
+              <span class="badge ${isOpen ? 'badge-open' : 'badge-closed'}">${isOpen ? 'Abierta' : 'Cerrada'}</span>
+              <button class="btn-primary" onclick="openDetalle('${it.id}')">Ver</button>
+            </div>
+          </div>
+        </div>`;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function openDetalle(id) {
+      const it = ITEMS.find(x => x.id === id);
+      if (!it) return;
+      const color = CAT_COLOR[it.category] || '#755E5E';
+      const icon = CAT_ICON[it.category] || 'circle-help';
+      const isOpen = it.status === 'open';
+      document.getElementById('detalle-content').innerHTML = `
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0"
+               style="background:${color}1A;">
+            <i data-lucide="${icon}" class="w-5 h-5" style="color:${color};"></i>
+          </div>
+          <div>
+            <div class="font-bold text-base" style="color:#332222;">${it.title}</div>
+            <div class="text-xs" style="color:#755E5E;">#${it.id} · ${it.category}</div>
+          </div>
+        </div>
+        <div class="space-y-3 text-sm" style="color:#4B3F3E;">
+          <div class="flex justify-between border-b border-[#e8e0e0] pb-2">
+            <span style="color:#755E5E;">Responsable</span><span style="color:#332222;font-weight:500;">${it.owner}</span>
+          </div>
+          <div class="flex justify-between border-b border-[#e8e0e0] pb-2">
+            <span style="color:#755E5E;">Fecha</span><span style="color:#332222;">${fmtDate(it.date)}</span>
+          </div>
+          <div class="flex justify-between border-b border-[#e8e0e0] pb-2">
+            <span style="color:#755E5E;">Estado</span>
+            <span class="badge ${isOpen ? 'badge-open' : 'badge-closed'}">${isOpen ? 'Abierta' : 'Cerrada'}</span>
+          </div>
+          <div class="flex justify-between border-b border-[#e8e0e0] pb-2">
+            <span style="color:#755E5E;">Importe</span><span style="color:#332222;font-weight:600;">${eur(it.amount)}</span>
+          </div>
+          <div>
+            <span style="color:#755E5E;">Notas</span><br/>
+            <span style="color:#332222;">${it.notes}</span>
+          </div>
+        </div>`;
+      document.getElementById('detalleModal').classList.add('open');
+      lucide.createIcons();
+    }
+
+    function closeDetalle() {
+      document.getElementById('detalleModal').classList.remove('open');
+    }
+
+    document.getElementById('detalleModal').addEventListener('click', function (e) {
+      if (e.target === this) closeDetalle();
+    });
+
+    function getFiltered() {
+      const status = document.getElementById('f-status').value;
+      const category = document.getElementById('f-category').value;
+      const owner = document.getElementById('f-owner').value;
+      const from = document.getElementById('f-from').value;
+      const to = document.getElementById('f-to').value;
+      return ITEMS.filter(it => {
+        if (status !== 'all' && it.status !== status) return false;
+        if (category !== 'all' && it.category !== category) return false;
+        if (owner !== 'all' && it.owner !== owner) return false;
+        if (from && it.date < from) return false;
+        if (to && it.date > to) return false;
+        return true;
+      });
+    }
+
+    function applyFilters() {
+      const data = getFiltered();
+      renderInformeKpis(data);
+      renderInformeChart(data);
+      renderInformeTable(data);
+    }
+
+    function resetFilters() {
+      document.getElementById('f-status').value = 'all';
+      document.getElementById('f-category').value = 'all';
+      document.getElementById('f-owner').value = 'all';
+      document.getElementById('f-from').value = '';
+      document.getElementById('f-to').value = '';
+      applyFilters();
+    }
+
+    function renderInforme() {
+      const owners = [...new Set(ITEMS.map(i => i.owner))].sort();
+      const sel = document.getElementById('f-owner');
+      sel.innerHTML = '<option value="all">Todos</option>' +
+        owners.map(o => `<option value="${o}">${o}</option>`).join('');
+      applyFilters();
+    }
+
+    function renderInformeKpis(data) {
+      const total = data.length;
+      const open = data.filter(i => i.status === 'open').length;
+      const closed = data.filter(i => i.status === 'closed').length;
+      const amount = data.reduce((s, i) => s + i.amount, 0);
+      const kpis = [
+        { label: "Total registros", value: total, icon: "database", accent: "#4B3F3E", isText: false },
+        { label: "Abiertas", value: open, icon: "triangle-alert", accent: "#F54C49", isText: false },
+        { label: "Cerradas", value: closed, icon: "circle-check-big", accent: "#755E5E", isText: false },
+        { label: "Importe total", value: eur(amount), icon: "euro", accent: "#CA605E", isText: true },
+      ];
+      document.getElementById('informe-kpis').innerHTML = kpis.map(k => `
+        <div class="card kpi-card" style="border-top-color:${k.accent};">
+          <div class="p-4">
+            <div class="flex items-center justify-between mb-3">
+              <span class="overline">${k.label}</span>
+              <div class="w-8 h-8 rounded flex items-center justify-center" style="background:${k.accent}18;">
+                <i data-lucide="${k.icon}" class="w-4 h-4" style="color:${k.accent};"></i>
+              </div>
+            </div>
+            <div style="font-weight:700; color:#332222; font-size:${k.isText ? '1.25rem' : '1.875rem'};">
+              ${k.value}
+            </div>
+          </div>
+        </div>`).join('');
+      lucide.createIcons();
+    }
+
+    function renderInformeChart(data) {
+      const cats = ['Hardware', 'Software', 'Red', 'Otros'];
+      const counts = cats.map(c => data.filter(i => i.category === c).length);
+      const colors = ['#F54C49', '#CA605E', '#A06665', '#755E5E'];
+      const ctx = document.getElementById('reportChart').getContext('2d');
+      if (chartInstance) chartInstance.destroy();
+      chartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: cats,
+          datasets: [{
+            label: 'Incidencias',
+            data: counts,
+            backgroundColor: colors.map(c => c + 'CC'),
+            borderColor: colors,
+            borderWidth: 2,
+            borderRadius: 6,
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: true,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: { stepSize: 1, font: { family: 'Geist, sans-serif', size: 11 } },
+              grid: { color: '#f0ebe9' }
+            },
+            x: {
+              ticks: { font: { family: 'Geist, sans-serif', size: 12, weight: '600' } },
+              grid: { display: false }
+            }
+          }
+        }
+      });
+    }
+
+    function renderInformeTable(data) {
+      const n = data.length;
+      document.getElementById('informe-count').textContent = `${n} resultado${n !== 1 ? 's' : ''}`;
+      const tbody = document.getElementById('informe-tbody');
+      if (data.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="text-center py-10" style="color:#755E5E;">Sin resultados para los filtros seleccionados.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = data.map(it => {
+        const isOpen = it.status === 'open';
+        return `<tr onclick="openDetalle('${it.id}')" style="cursor:pointer;">
+          <td style="font-weight:600; color:#F54C49;">#${it.id}</td>
+          <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${it.title}</td>
+          <td class="hidden md:table-cell" style="color:#4B3F3E;">${it.category}</td>
+          <td class="hidden md:table-cell" style="color:#4B3F3E;">${it.owner}</td>
+          <td class="hidden sm:table-cell" style="color:#755E5E;">${fmtDate(it.date)}</td>
+          <td style="text-align:right;">
+            <span class="badge ${isOpen ? 'badge-open' : 'badge-closed'}">${isOpen ? 'Abierta' : 'Cerrada'}</span>
+          </td>
+          <td style="text-align:right; font-weight:500;">${eur(it.amount)}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('mobileOverlay');
+    const openBtn = document.getElementById('openSidebarBtn');
+    const closeBtn = document.getElementById('closeSidebarBtn');
+
+    function openMenu() {
+      overlay.classList.remove('hidden');
+      void overlay.offsetWidth;
+      overlay.classList.remove('opacity-0');
+      overlay.classList.add('opacity-100');
+      sidebar.classList.remove('-translate-x-full');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeMenu() {
+      overlay.classList.remove('opacity-100');
+      overlay.classList.add('opacity-0');
+      sidebar.classList.add('-translate-x-full');
+      document.body.style.overflow = '';
+      setTimeout(() => {
+        if (overlay.classList.contains('opacity-0')) overlay.classList.add('hidden');
+      }, 300);
+    }
+
+    openBtn.addEventListener('click', openMenu);
+    closeBtn.addEventListener('click', closeMenu);
+    overlay.addEventListener('click', closeMenu);
+
+    lucide.createIcons();
+    renderHomeKpis();
+  </script>
+
+</body>
+
+</html>
